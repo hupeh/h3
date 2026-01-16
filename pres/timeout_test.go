@@ -16,7 +16,7 @@ func TestTimeout_NoTimeout(t *testing.T) {
 		handlerCalled = true
 		time.Sleep(10 * time.Millisecond) // Fast response
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("success"))
+		_, _ = w.Write([]byte("success"))
 	}))
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -45,7 +45,7 @@ func TestTimeout_WithTimeout(t *testing.T) {
 		select {
 		case <-time.After(200 * time.Millisecond):
 			w.WriteHeader(http.StatusOK)
-			w.Write([]byte("should not reach here"))
+			_, _ = w.Write([]byte("should not reach here"))
 		case <-r.Context().Done():
 			// Context cancelled, don't write response
 			return
@@ -95,7 +95,7 @@ func TestTimeout_ResponseAlreadyCommitted(t *testing.T) {
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Write response before timeout
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("started"))
+		_, _ = w.Write([]byte("started"))
 
 		// Then wait for timeout
 		time.Sleep(100 * time.Millisecond)
@@ -278,7 +278,7 @@ func TestTimeout_WithParentContext(t *testing.T) {
 	middleware := Timeout(100 * time.Millisecond)
 
 	// Create request with parent context that has a value
-	parentCtx := context.WithValue(context.Background(), "key", "value")
+	parentCtx := context.WithValue(context.Background(), "key", "value") //nolint:staticcheck // SA1029: test code
 	req := httptest.NewRequest("GET", "/test", nil)
 	req = req.WithContext(parentCtx)
 
@@ -340,7 +340,7 @@ func TestTimeout_HandlerRespectsCancellation(t *testing.T) {
 
 		select {
 		case <-time.After(100 * time.Millisecond):
-			w.Write([]byte("too slow"))
+			_, _ = w.Write([]byte("too slow"))
 		case <-r.Context().Done():
 			// Respect cancellation
 			return
@@ -390,9 +390,8 @@ func BenchmarkTimeout_NoTimeout(b *testing.B) {
 	req := httptest.NewRequest("GET", "/test", nil)
 
 	b.ReportAllocs()
-	b.ResetTimer()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
 	}

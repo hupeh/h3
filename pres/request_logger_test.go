@@ -30,7 +30,7 @@ func TestRequestLogger(t *testing.T) {
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(10 * time.Millisecond)
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("success"))
+		_, _ = w.Write([]byte("success"))
 	}))
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -60,7 +60,7 @@ func TestRequestLogger_DefaultConfig(t *testing.T) {
 
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusCreated)
-		w.Write([]byte("created"))
+		_, _ = w.Write([]byte("created"))
 	}))
 
 	req := httptest.NewRequest("POST", "/users", nil)
@@ -261,7 +261,7 @@ func TestRequestLogger_ImplicitStatus(t *testing.T) {
 
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Write without calling WriteHeader
-		w.Write([]byte("data"))
+		_, _ = w.Write([]byte("data"))
 	}))
 
 	req := httptest.NewRequest("GET", "/test", nil)

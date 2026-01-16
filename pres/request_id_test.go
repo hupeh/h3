@@ -73,7 +73,7 @@ func TestRequestID_Uniqueness(t *testing.T) {
 	ids := make(map[string]bool)
 	iterations := 100
 
-	for i := 0; i < iterations; i++ {
+	for range iterations {
 		handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			requestID := GetRequestID(r.Context())
 			if ids[requestID] {
@@ -100,7 +100,7 @@ func TestWithRequestID_GetRequestID(t *testing.T) {
 	// WithRequestID uses requestIDKey, but GetRequestID reads from HeaderRequestID
 	// These are intentionally separate - WithRequestID is not the primary way to set IDs
 	// Use context.WithValue directly with HeaderRequestID for testing
-	ctx = context.WithValue(ctx, HeaderRequestID, requestID)
+	ctx = context.WithValue(ctx, HeaderRequestID, requestID) //nolint:staticcheck // SA1029: test uses same key type as production code
 
 	// 获取 Request ID
 	got := GetRequestID(ctx)
@@ -269,9 +269,8 @@ func TestRequestID_Format(t *testing.T) {
 
 func BenchmarkNextRequestID(b *testing.B) {
 	b.ReportAllocs()
-	b.ResetTimer()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = NextRequestID()
 	}
 }
@@ -286,9 +285,8 @@ func BenchmarkRequestID_Middleware(b *testing.B) {
 	req := httptest.NewRequest("GET", "/test", nil)
 
 	b.ReportAllocs()
-	b.ResetTimer()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
 	}

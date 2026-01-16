@@ -45,7 +45,7 @@ func init() {
 	var buf [12]byte
 	var b64 string
 	for len(b64) < 10 {
-		rand.Read(buf[:])
+		rand.Read(buf[:]) //nolint:errcheck
 		b64 = base64.StdEncoding.EncodeToString(buf[:])
 		// 移除 base64 中的特殊字符 +/，使 ID 更 URL 友好
 		b64 = strings.NewReplacer("+", "", "/", "").Replace(b64)
@@ -112,7 +112,7 @@ func RequestID() func(next http.Handler) http.Handler {
 			}
 
 			// 将 Request ID 存入 context
-			ctx = context.WithValue(ctx, HeaderRequestID, requestID)
+			ctx = context.WithValue(ctx, HeaderRequestID, requestID) //nolint:staticcheck // SA1029: production code uses string key
 
 			// 继续处理请求
 			next.ServeHTTP(w, r.WithContext(ctx))

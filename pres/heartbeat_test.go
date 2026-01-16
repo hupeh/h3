@@ -59,7 +59,7 @@ func TestHeartbeat_POST(t *testing.T) {
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handlerCalled = true
 		w.WriteHeader(http.StatusCreated)
-		w.Write([]byte("created"))
+		_, _ = w.Write([]byte("created"))
 	}))
 
 	req := httptest.NewRequest("POST", "/health", nil)
@@ -87,7 +87,7 @@ func TestHeartbeat_DifferentPath(t *testing.T) {
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handlerCalled = true
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	}))
 
 	req := httptest.NewRequest("GET", "/api", nil)
@@ -247,7 +247,7 @@ func TestHeartbeat_MultipleEndpoints(t *testing.T) {
 
 	handler := pingMiddleware(healthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("normal"))
+		_, _ = w.Write([]byte("normal"))
 	})))
 
 	tests := []struct {
@@ -390,7 +390,7 @@ func TestHeartbeat_Integration(t *testing.T) {
 
 	handler := loggerMiddleware(heartbeatMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("api response"))
+		_, _ = w.Write([]byte("api response"))
 	})))
 
 	t.Run("heartbeat request", func(t *testing.T) {

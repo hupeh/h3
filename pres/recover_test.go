@@ -37,7 +37,7 @@ func TestRecoverer_NoPanic(t *testing.T) {
 
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("success"))
+		_, _ = w.Write([]byte("success"))
 	}))
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -134,7 +134,7 @@ func TestRecoverer_AfterResponseCommitted(t *testing.T) {
 
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("partial response"))
+		_, _ = w.Write([]byte("partial response"))
 		panic("panic after commit")
 	}))
 
@@ -163,7 +163,7 @@ func TestRecoverWithConfig_CustomHandleError(t *testing.T) {
 			called = true
 			capturedErr = err
 			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte("custom error"))
+			_, _ = w.Write([]byte("custom error"))
 		},
 	}
 
@@ -277,7 +277,7 @@ func TestHandleRecoverError_WithResponse(t *testing.T) {
 
 		// Commit the response
 		rw.WriteHeader(http.StatusOK)
-		rw.Write([]byte("data"))
+		_, _ = rw.Write([]byte("data"))
 
 		// Should only log, not change status
 		handleRecoverError(rw, req, errors.New("test error"))
@@ -346,7 +346,7 @@ func TestRecoverer_ChainedMiddleware(t *testing.T) {
 func TestRecoverer_PanicTypes(t *testing.T) {
 	tests := []struct {
 		name      string
-		panicVal  interface{}
+		panicVal  any
 		wantPanic bool
 	}{
 		{"string", "panic message", false},
@@ -395,9 +395,8 @@ func BenchmarkRecoverer(b *testing.B) {
 	req := httptest.NewRequest("GET", "/test", nil)
 
 	b.ReportAllocs()
-	b.ResetTimer()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
 	}
@@ -413,9 +412,8 @@ func BenchmarkRecoverer_WithPanic(b *testing.B) {
 	req := httptest.NewRequest("GET", "/test", nil)
 
 	b.ReportAllocs()
-	b.ResetTimer()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
 	}
