@@ -18,7 +18,7 @@ func TestMuxHandle(t *testing.T) {
 	mux := NewMux()
 
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	mux.Handle("GET /test", handler)
@@ -41,7 +41,7 @@ func TestMuxHandleFunc(t *testing.T) {
 	mux := NewMux()
 
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("hello"))
+		_, _ = w.Write([]byte("hello"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -62,7 +62,7 @@ func TestMuxHandler(t *testing.T) {
 	mux := NewMux()
 
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("test"))
+		_, _ = w.Write([]byte("test"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -102,7 +102,7 @@ func TestMuxUse(t *testing.T) {
 
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
 		order = append(order, "handler")
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -133,7 +133,7 @@ func TestMuxMiddlewareWithHeader(t *testing.T) {
 	})
 
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -150,10 +150,10 @@ func TestMuxMount(t *testing.T) {
 	// Create sub-mux
 	apiMux := NewMux()
 	apiMux.HandleFunc("GET /users", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("users"))
+		_, _ = w.Write([]byte("users"))
 	})
 	apiMux.HandleFunc("GET /posts", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("posts"))
+		_, _ = w.Write([]byte("posts"))
 	})
 
 	// Mount to main mux
@@ -189,7 +189,7 @@ func TestMuxMount(t *testing.T) {
 func TestMuxMountRoot(t *testing.T) {
 	subMux := NewMux()
 	subMux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("root mount"))
+		_, _ = w.Write([]byte("root mount"))
 	})
 
 	mux := NewMux()
@@ -212,7 +212,7 @@ func TestMuxMountRoot(t *testing.T) {
 func TestMuxMountWithTrailingSlash(t *testing.T) {
 	subMux := NewMux()
 	subMux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	mux := NewMux()
@@ -271,11 +271,11 @@ func TestMuxMethodMatching(t *testing.T) {
 	mux := NewMux()
 
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("GET"))
+		_, _ = w.Write([]byte("GET"))
 	})
 
 	mux.HandleFunc("POST /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("POST"))
+		_, _ = w.Write([]byte("POST"))
 	})
 
 	tests := []struct {
@@ -311,7 +311,7 @@ func TestMuxPathParameters(t *testing.T) {
 
 	mux.HandleFunc("GET /users/{id}", func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
-		w.Write([]byte("user-" + id))
+		_, _ = w.Write([]byte("user-" + id))
 	})
 
 	req := httptest.NewRequest("GET", "/users/123", nil)
@@ -333,7 +333,7 @@ func TestMuxWildcard(t *testing.T) {
 
 	mux.HandleFunc("GET /files/{path...}", func(w http.ResponseWriter, r *http.Request) {
 		path := r.PathValue("path")
-		w.Write([]byte("path:" + path))
+		_, _ = w.Write([]byte("path:" + path))
 	})
 
 	req := httptest.NewRequest("GET", "/files/a/b/c.txt", nil)
@@ -354,7 +354,7 @@ func TestMuxNestedMount(t *testing.T) {
 	// Create nested muxes
 	usersMux := NewMux()
 	usersMux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("users"))
+		_, _ = w.Write([]byte("users"))
 	})
 
 	apiMux := NewMux()
@@ -381,7 +381,7 @@ func TestMuxWithoutMiddleware(t *testing.T) {
 	mux := NewMux()
 
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("no middleware"))
+		_, _ = w.Write([]byte("no middleware"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -406,7 +406,7 @@ func TestMuxResponseWrapping(t *testing.T) {
 		if _, ok := w.(Response); !ok {
 			t.Error("ResponseWriter should be wrapped in Response")
 		}
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)

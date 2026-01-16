@@ -105,9 +105,9 @@ func TestResponseWriteMultiple(t *testing.T) {
 	data2 := []byte(" ")
 	data3 := []byte("world")
 
-	rw.Write(data1)
-	rw.Write(data2)
-	rw.Write(data3)
+	_, _ = rw.Write(data1)
+	_, _ = rw.Write(data2)
+	_, _ = rw.Write(data3)
 
 	expectedSize := int64(len(data1) + len(data2) + len(data3))
 	if rw.Size() != expectedSize {
@@ -144,7 +144,7 @@ func TestResponseWritten(t *testing.T) {
 		w := httptest.NewRecorder()
 		rw := NewResponse(w)
 
-		rw.Write([]byte("test"))
+		_, _ = rw.Write([]byte("test"))
 
 		if !rw.Written() {
 			t.Error("Written() should be true after Write")
@@ -188,7 +188,7 @@ func TestResponseImplicitStatus(t *testing.T) {
 	rw := NewResponse(w)
 
 	// Write without calling WriteHeader
-	rw.Write([]byte("test"))
+	_, _ = rw.Write([]byte("test"))
 
 	// Should default to 200 OK
 	if rw.Status() != http.StatusOK {
@@ -205,7 +205,7 @@ func TestResponseExplicitStatus(t *testing.T) {
 	rw := NewResponse(w)
 
 	rw.WriteHeader(http.StatusCreated)
-	rw.Write([]byte("test"))
+	_, _ = rw.Write([]byte("test"))
 
 	if rw.Status() != http.StatusCreated {
 		t.Errorf("status = %d, want %d", rw.Status(), http.StatusCreated)
@@ -249,7 +249,7 @@ func TestResponseSize(t *testing.T) {
 			rw := NewResponse(w)
 
 			for _, data := range tt.data {
-				rw.Write(data)
+				_, _ = rw.Write(data)
 			}
 
 			if rw.Size() != tt.total {
@@ -271,7 +271,7 @@ func TestResponseWithHandler(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rw := NewResponse(w)
 		rw.WriteHeader(http.StatusCreated)
-		rw.Write([]byte("created"))
+		_, _ = rw.Write([]byte("created"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -325,7 +325,7 @@ func TestResponseStatusBeforeAndAfterWrite(t *testing.T) {
 	rw.WriteHeader(http.StatusNoContent)
 
 	// Write data
-	rw.Write([]byte("test"))
+	_, _ = rw.Write([]byte("test"))
 
 	// Status should remain the explicitly set value
 	if rw.Status() != http.StatusNoContent {
@@ -340,7 +340,7 @@ func BenchmarkResponseWrite(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		rw.Write(data)
+		_, _ = rw.Write(data)
 	}
 }
 

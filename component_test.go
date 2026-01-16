@@ -47,7 +47,7 @@ func TestComponentMux(t *testing.T) {
 	// Verify the mux is functional
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("test"))
+		_, _ = w.Write([]byte("test"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -87,10 +87,10 @@ func TestComponentIntegration(t *testing.T) {
 	// Create component with routes
 	c := NewComponent("/api")
 	c.Mux().HandleFunc("GET /users", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("users list"))
+		_, _ = w.Write([]byte("users list"))
 	})
 	c.Mux().HandleFunc("GET /users/{id}", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("user " + r.PathValue("id")))
+		_, _ = w.Write([]byte("user " + r.PathValue("id")))
 	})
 
 	// Create server and register component
@@ -137,7 +137,7 @@ func TestComponentWithMiddleware(t *testing.T) {
 	})
 
 	c.Mux().HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -158,12 +158,12 @@ func TestMultipleComponents(t *testing.T) {
 	// Create multiple components
 	apiComponent := NewComponent("/api")
 	apiComponent.Mux().HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("api ok"))
+		_, _ = w.Write([]byte("api ok"))
 	})
 
 	adminComponent := NewComponent("/admin")
 	adminComponent.Mux().HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("admin ok"))
+		_, _ = w.Write([]byte("admin ok"))
 	})
 
 	// Mount both components

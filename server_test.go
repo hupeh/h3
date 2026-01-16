@@ -42,7 +42,7 @@ func TestServerUse(t *testing.T) {
 
 	// Add a handler to test middleware
 	srv.mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	// Verify middleware was added by making a test request
@@ -50,7 +50,7 @@ func TestServerUse(t *testing.T) {
 	if err := srv.Start(ctx); err != nil {
 		t.Fatalf("Start failed: %v", err)
 	}
-	defer srv.Stop(ctx)
+	defer func() { _ = srv.Stop(ctx) }()
 
 	// Give server time to start
 	time.Sleep(100 * time.Millisecond)
@@ -59,7 +59,7 @@ func TestServerUse(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if !called {
 		t.Error("middleware was not called")
@@ -73,7 +73,7 @@ func TestServerRegister(t *testing.T) {
 	// Create a component
 	c := NewComponent("/api")
 	c.Mux().HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	// Register component
@@ -84,7 +84,7 @@ func TestServerRegister(t *testing.T) {
 	if err := srv.Start(ctx); err != nil {
 		t.Fatalf("Start failed: %v", err)
 	}
-	defer srv.Stop(ctx)
+	defer func() { _ = srv.Stop(ctx) }()
 
 	// Give server time to start
 	time.Sleep(100 * time.Millisecond)
@@ -94,7 +94,7 @@ func TestServerRegister(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, _ := io.ReadAll(resp.Body)
 	if string(body) != "ok" {
@@ -105,7 +105,7 @@ func TestServerRegister(t *testing.T) {
 func TestServerStartStop(t *testing.T) {
 	mux := NewMux()
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("running"))
+		_, _ = w.Write([]byte("running"))
 	})
 
 	srv := NewServer(":8082", mux)
@@ -124,7 +124,7 @@ func TestServerStartStop(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("status = %d, want %d", resp.StatusCode, http.StatusOK)
@@ -162,7 +162,7 @@ func TestServerInvalidAddress(t *testing.T) {
 
 			err := srv.Start(ctx)
 			if err == nil {
-				srv.Stop(ctx)
+				_ = srv.Stop(ctx)
 				t.Error("Start should fail with invalid address")
 			}
 		})
@@ -189,7 +189,7 @@ func TestServerValidAddress(t *testing.T) {
 			if err := srv.Start(ctx); err != nil {
 				t.Fatalf("Start failed: %v", err)
 			}
-			defer srv.Stop(ctx)
+			defer func() { _ = srv.Stop(ctx) }()
 
 			time.Sleep(100 * time.Millisecond)
 
@@ -199,7 +199,7 @@ func TestServerValidAddress(t *testing.T) {
 			if err != nil {
 				t.Fatalf("GET failed: %v", err)
 			}
-			resp.Body.Close()
+			_ = resp.Body.Close()
 		})
 	}
 }
@@ -211,12 +211,12 @@ func TestServerMultipleComponents(t *testing.T) {
 	// Register multiple components
 	apiComponent := NewComponent("/api")
 	apiComponent.Mux().HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("api"))
+		_, _ = w.Write([]byte("api"))
 	})
 
 	adminComponent := NewComponent("/admin")
 	adminComponent.Mux().HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("admin"))
+		_, _ = w.Write([]byte("admin"))
 	})
 
 	srv.Register(apiComponent)
@@ -226,7 +226,7 @@ func TestServerMultipleComponents(t *testing.T) {
 	if err := srv.Start(ctx); err != nil {
 		t.Fatalf("Start failed: %v", err)
 	}
-	defer srv.Stop(ctx)
+	defer func() { _ = srv.Stop(ctx) }()
 
 	time.Sleep(100 * time.Millisecond)
 
@@ -245,7 +245,7 @@ func TestServerMultipleComponents(t *testing.T) {
 			if err != nil {
 				t.Fatalf("GET failed: %v", err)
 			}
-			defer resp.Body.Close()
+			defer func() { _ = resp.Body.Close() }()
 
 			body, _ := io.ReadAll(resp.Body)
 			if string(body) != tt.want {
@@ -261,7 +261,7 @@ func TestServerGracefulShutdown(t *testing.T) {
 	// Add a slow handler
 	mux.HandleFunc("GET /slow", func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(200 * time.Millisecond)
-		w.Write([]byte("done"))
+		_, _ = w.Write([]byte("done"))
 	})
 
 	srv := NewServer(":8087", mux)
@@ -280,7 +280,7 @@ func TestServerGracefulShutdown(t *testing.T) {
 		if err != nil {
 			t.Errorf("slow request failed: %v", err)
 		} else {
-			resp.Body.Close()
+			_ = resp.Body.Close()
 		}
 		done <- true
 	}()
@@ -310,7 +310,7 @@ func TestServerContextPropagation(t *testing.T) {
 		if r.Context() != nil {
 			contextReceived = true
 		}
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	srv := NewServer(":8088", mux)
@@ -319,7 +319,7 @@ func TestServerContextPropagation(t *testing.T) {
 	if err := srv.Start(ctx); err != nil {
 		t.Fatalf("Start failed: %v", err)
 	}
-	defer srv.Stop(ctx)
+	defer func() { _ = srv.Stop(ctx) }()
 
 	time.Sleep(100 * time.Millisecond)
 
@@ -327,7 +327,7 @@ func TestServerContextPropagation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if !contextReceived {
 		t.Error("handler did not receive context")
@@ -356,7 +356,7 @@ func TestServerWithMiddlewareAndComponents(t *testing.T) {
 	})
 
 	c.Mux().HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	srv.Register(c)
@@ -365,7 +365,7 @@ func TestServerWithMiddlewareAndComponents(t *testing.T) {
 	if err := srv.Start(ctx); err != nil {
 		t.Fatalf("Start failed: %v", err)
 	}
-	defer srv.Stop(ctx)
+	defer func() { _ = srv.Stop(ctx) }()
 
 	time.Sleep(100 * time.Millisecond)
 
@@ -373,7 +373,7 @@ func TestServerWithMiddlewareAndComponents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.Header.Get("X-Global") != "true" {
 		t.Error("global middleware not executed")
@@ -387,7 +387,7 @@ func TestServerWithMiddlewareAndComponents(t *testing.T) {
 func TestServerStartMultipleTimes(t *testing.T) {
 	mux := NewMux()
 	mux.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	srv := NewServer(":8090", mux)
@@ -405,7 +405,7 @@ func TestServerStartMultipleTimes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	// Stop server
 	if err := srv.Stop(ctx); err != nil {
@@ -470,7 +470,7 @@ func TestServerServletLifecycle(t *testing.T) {
 	// 创建实现了 Servlet 接口的组件
 	servlet := newMockServletComponent("/servlet")
 	servlet.Mux().HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ok"))
+		_, _ = w.Write([]byte("ok"))
 	})
 
 	srv.Register(servlet)
@@ -513,7 +513,7 @@ func TestServerServletStartError(t *testing.T) {
 	// 启动服务器应该失败
 	err := srv.Start(ctx)
 	if err == nil {
-		srv.Stop(ctx)
+		_ = srv.Stop(ctx)
 		t.Fatal("Start should fail when Servlet.Start returns error")
 	}
 
@@ -647,13 +647,13 @@ func TestServerMixedComponents(t *testing.T) {
 	// 注册普通组件（不实现 Servlet）
 	normalComponent := NewComponent("/normal")
 	normalComponent.Mux().HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("normal"))
+		_, _ = w.Write([]byte("normal"))
 	})
 
 	// 注册 Servlet 组件
 	servlet := newMockServletComponent("/servlet")
 	servlet.Mux().HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("servlet"))
+		_, _ = w.Write([]byte("servlet"))
 	})
 
 	srv.Register(normalComponent)
@@ -678,7 +678,7 @@ func TestServerMixedComponents(t *testing.T) {
 		t.Fatalf("GET /normal/test failed: %v", err)
 	}
 	body, _ := io.ReadAll(resp.Body)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if string(body) != "normal" {
 		t.Errorf("normal component body = %q, want %q", string(body), "normal")
 	}
@@ -688,7 +688,7 @@ func TestServerMixedComponents(t *testing.T) {
 		t.Fatalf("GET /servlet/test failed: %v", err)
 	}
 	body, _ = io.ReadAll(resp.Body)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if string(body) != "servlet" {
 		t.Errorf("servlet component body = %q, want %q", string(body), "servlet")
 	}
@@ -726,7 +726,7 @@ func TestServerServletWithContext(t *testing.T) {
 	srv.Register(servlet)
 
 	// 创建带值的 context
-	ctx := context.WithValue(context.Background(), "test", "value")
+	ctx := context.WithValue(context.Background(), "test", "value") //nolint:staticcheck // SA1029: test code
 
 	if err := srv.Start(ctx); err != nil {
 		t.Fatalf("Start failed: %v", err)
@@ -743,5 +743,5 @@ func TestServerServletWithContext(t *testing.T) {
 		t.Error("Servlet.Start received wrong context")
 	}
 
-	srv.Stop(ctx)
+	_ = srv.Stop(ctx)
 }

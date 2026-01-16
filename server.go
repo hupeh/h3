@@ -69,8 +69,15 @@ func (s *Server) Start(ctx context.Context) error {
 	}
 
 	// 启动所有 Servlet 组件
-	for _, serv := range s.servs {
+	for i, serv := range s.servs {
 		if err := serv.Start(ctx); err != nil {
+			// 如果启动失败，逆序停止已启动的 Servlet 组件
+			for j := i - 1; j >= 0; j-- {
+				if err := s.servs[j].Stop(); err != nil {
+					log.Println(err)
+				}
+				i--
+			}
 			return err
 		}
 	}
