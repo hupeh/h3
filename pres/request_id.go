@@ -112,7 +112,7 @@ func RequestID() func(next http.Handler) http.Handler {
 			}
 
 			// 将 Request ID 存入 context
-			ctx = context.WithValue(ctx, HeaderRequestID, requestID) //nolint:staticcheck // SA1029: production code uses string key
+			ctx = context.WithValue(ctx, requestIDKey, requestID)
 
 			// 继续处理请求
 			next.ServeHTTP(w, r.WithContext(ctx))
